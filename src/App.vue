@@ -40,7 +40,12 @@
           <Info v-else class="mt-0.5 h-4 w-4 shrink-0 text-zinc-700" />
 
           <p class="text-xs font-medium leading-snug text-zinc-800">{{ toast.message }}</p>
-          <button type="button" class="btn-icon ml-auto -mr-1 -mt-1" @click="store.removeToast(toast.id)">
+          <button
+            type="button"
+            aria-label="Закрыть уведомление"
+            class="btn-icon ml-auto -mr-1 -mt-1"
+            @click="store.removeToast(toast.id)"
+          >
             <X class="h-3.5 w-3.5" />
           </button>
         </div>

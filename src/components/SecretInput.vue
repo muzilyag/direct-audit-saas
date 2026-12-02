@@ -12,6 +12,7 @@
     />
     <button
       type="button"
+      :aria-label="visible ? 'Скрыть значение' : 'Показать значение'"
       class="btn-icon absolute right-1 top-1/2 -translate-y-1/2"
       @click="visible = !visible"
     >

@@ -162,7 +162,8 @@ const createInitialProjects = (): Record<ProjectId, ProjectData> => ({
         currentBid: 52.0,
         recommendedBid: 52.0,
         manualBid: 52.0,
-        negativeKeywords: '-бесплатно, -бу, -своими руками, -ремонт'
+        negativeKeywords: '-бесплатно, -бу, -своими руками, -ремонт',
+        resolvesKeywordConflict: true
       },
       {
         id: 2,
@@ -493,6 +494,15 @@ export const useAppStore = defineStore('app', {
     async login(login: string, password: string): Promise<LoginResult> {
       const res = await api.login(login, password)
       if (res.ok) {
+        const account = this.adminUsers.find(
+          (u) => u.login.toLowerCase() === res.user.login.toLowerCase()
+        )
+        if (account?.status === 'Заблокирован') {
+          return {
+            ok: false,
+            error: 'Ошибка авторизации: учётная запись заблокирована администратором'
+          }
+        }
         this.currentUser = res.user
         this.activeRoute = res.user.role === 'admin' ? 'admin' : 'analytics'
       }
@@ -539,6 +549,9 @@ export const useAppStore = defineStore('app', {
       project.ads.forEach((ad) => {
         if (!adIds.includes(ad.id)) return
 
+        const prevTitle = ad.title
+        const prevText = ad.text
+
         const replaceAll = (source: string): string => {
           if (!findText) return source
           const escaped = findText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -554,6 +567,14 @@ export const useAppStore = defineStore('app', {
           ad.text = replaceAll(ad.text)
         } else if (field === 'Целевой URL') {
           ad.url = replaceAll(ad.url)
+        }
+
+        if (
+          field !== 'Целевой URL' &&
+          (ad.title !== prevTitle || ad.text !== prevText) &&
+          !/пластикоые/i.test(`${ad.title} ${ad.text}`)
+        ) {
+          ad.errors = ad.errors.filter((e) => e.category !== 'Орфография')
         }
 
         if (extendDate.trim()) {
@@ -597,10 +618,10 @@ export const useAppStore = defineStore('app', {
 
     updateRecommendationStatus(recId: number, status: RecommendationStatus): void {
       const rec = this.currentProject.recommendations.find((r) => r.id === recId)
-      if (!rec) return
+      if (!rec || rec.status === status) return
       rec.status = status
 
-      if (recId === 1 && status === 'Одобрена') {
+      if (rec.resolvesKeywordConflict && status === 'Одобрена') {
         const conflictKw = this.currentProject.keywords.find((k) => k.type === 'conflict')
         if (conflictKw) {
           conflictKw.type = 'resolved'

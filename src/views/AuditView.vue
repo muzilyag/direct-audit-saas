@@ -218,7 +218,7 @@ const store = useAppStore()
 const isAuditing = ref(false)
 const searchQuery = ref('')
 const selectedErrorType = ref<'Все ошибки' | AdErrorCategory>('Все ошибки')
-const selectedAdIds = ref<number[]>([502])
+const selectedAdIds = ref<number[]>([])
 const bulkModalOpen = ref(false)
 
 const ads = computed(() => store.currentProject.ads)
@@ -226,11 +226,15 @@ const ads = computed(() => store.currentProject.ads)
 watch(
   () => store.activeProjectId,
   () => {
-    const firstErr = store.currentProject.ads.find((a) => a.errors.length > 0)
-    selectedAdIds.value = firstErr ? [firstErr.id] : []
+    const preferredErr =
+      store.currentProject.ads.find(
+        (a) => a.id === store.selectedAdIdForDetails && a.errors.length > 0
+      ) ?? store.currentProject.ads.find((a) => a.errors.length > 0)
+    selectedAdIds.value = preferredErr ? [preferredErr.id] : []
     searchQuery.value = ''
     selectedErrorType.value = 'Все ошибки'
-  }
+  },
+  { immediate: true }
 )
 
 const filteredAds = computed(() => {

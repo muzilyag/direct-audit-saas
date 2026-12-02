@@ -139,7 +139,7 @@ export const api = {
       await delay(500)
       const now = new Date()
       const pad = (n: number): string => String(n).padStart(2, '0')
-      const formattedTime = `26.10.2026 ${pad(now.getHours())}:${pad(now.getMinutes())}`
+      const formattedTime = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`
       return nodes.map((node) => {
         const jitter = Math.floor(Math.random() * 11) - 5
         const nextLatency = Math.max(3, node.baseLatency + jitter)

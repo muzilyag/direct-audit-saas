@@ -50,6 +50,7 @@
                 <div class="flex items-center justify-end gap-1.5">
                   <button
                     type="button"
+                    :disabled="rec.status === 'Одобрена'"
                     class="btn btn-sm"
                     :class="rec.status === 'Одобрена' ? 'btn-muted-active' : 'btn-secondary'"
                     @click="store.updateRecommendationStatus(rec.id, 'Одобрена')"
@@ -66,6 +67,7 @@
                   </button>
                   <button
                     type="button"
+                    :disabled="rec.status === 'Отклонена'"
                     class="btn btn-sm"
                     :class="rec.status === 'Отклонена' ? 'btn-muted-active' : 'btn-ghost'"
                     @click="store.updateRecommendationStatus(rec.id, 'Отклонена')"
@@ -88,8 +90,8 @@
             Группировка ключевых слов и контроль минус-слов ({{ store.currentProject.keywordsGroupLabel }})
           </h2>
         </div>
-        <span class="text-xs text-zinc-500">
-          Кластеров: 2
+        <span class="text-xs text-zinc-500 tabular-nums">
+          Кластеров: {{ clustersCount }}
         </span>
       </div>
 
@@ -168,6 +170,9 @@ const editingRecommendation = ref<RecommendationItem | null>(null)
 
 const recommendations = computed(() => store.currentProject.recommendations)
 const keywords = computed(() => store.currentProject.keywords)
+const clustersCount = computed(
+  () => new Set(keywords.value.map((kw) => kw.cluster).filter((c) => c !== '—')).size
+)
 
 function statusBadgeClass(status: RecommendationStatus): string {
   if (status === 'Одобрена') return 'badge--ok'

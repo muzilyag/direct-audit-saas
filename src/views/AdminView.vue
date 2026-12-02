@@ -62,13 +62,13 @@
                 type="text"
                 placeholder="Например: lipetsk_okna_01"
                 class="field-input mono-code w-64"
-                :class="{ 'field-input--error': isClientLoginInvalid }"
+                :class="{ 'field-input--error': Boolean(clientLoginError) }"
                 @keyup.enter="addAccount"
               />
 
               <button
                 type="button"
-                :disabled="isClientLoginInvalid || !clientLogin.trim()"
+                :disabled="Boolean(clientLoginError) || !clientLogin.trim()"
                 class="btn btn-primary"
                 @click="addAccount"
               >
@@ -76,9 +76,9 @@
                 <span>+ Добавить учётную запись</span>
               </button>
 
-              <span v-if="isClientLoginInvalid" class="badge badge--err">
+              <span v-if="clientLoginError" class="badge badge--err">
                 <AlertCircle class="h-3 w-3" />
-                Ошибка данных: некорректный логин
+                {{ clientLoginError }}
               </span>
             </div>
           </div>
@@ -268,6 +268,18 @@ const isClientLoginInvalid = computed(() => {
   return !LOGIN_REGEX.test(val)
 })
 
+const isClientLoginDuplicate = computed(() => {
+  const val = clientLogin.value.trim().toLowerCase()
+  if (!val) return false
+  return store.adminUsers.some((u) => u.login.toLowerCase() === val)
+})
+
+const clientLoginError = computed<string>(() => {
+  if (isClientLoginInvalid.value) return 'Ошибка данных: некорректный логин'
+  if (isClientLoginDuplicate.value) return 'Ошибка данных: логин уже существует'
+  return ''
+})
+
 const filteredUsers = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
   if (!q) return store.adminUsers
@@ -281,7 +293,7 @@ const filteredUsers = computed(() => {
 
 function addAccount(): void {
   const login = clientLogin.value.trim()
-  if (!login || isClientLoginInvalid.value) return
+  if (!login || clientLoginError.value) return
   store.addAdminUser({
     login,
     fullName: `Клиент (${login})`,

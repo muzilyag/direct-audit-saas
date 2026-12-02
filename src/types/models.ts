@@ -98,6 +98,7 @@ export interface RecommendationItem {
   recommendedBid: number
   manualBid: number
   negativeKeywords: string
+  resolvesKeywordConflict?: boolean
 }
 
 export interface KeywordItem {
